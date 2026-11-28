@@ -1,0 +1,726 @@
+/* ==========================================================================
+   NUMBERCRAFT · APP LAYER
+   --------------------------------------------------------------------------
+   The house style files provide the shell, panels, tables, forms, buttons and
+   tokens. This file adds only the pieces NumberCraft needs: the embedded
+   Montserrat faces, the converter rows, bit-pattern cards, encodings list,
+   history list and the About dialog credits.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Montserrat, bundled from the supplied font set (SIL Open Font License).
+   The family has Regular / Bold / Black / Light; the house style's 600 and
+   800 steps reuse Bold and Black so every weight resolves to a real face.
+   -------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('../fonts/Montserrat-Light.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/Montserrat-Regular.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/Montserrat-Bold.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/Montserrat-Bold.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../fonts/Montserrat-Black.otf') format('opentype');
+}
+
+/* --------------------------------------------------------------------------
+   Base adjustments
+   -------------------------------------------------------------------------- */
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+}
+
+.app {
+  height: 100vh;
+  min-height: 0;
+}
+
+.workspace--scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Layout
+   -------------------------------------------------------------------------- */
+
+.nc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  align-items: start;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.nc-reference {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 1120px;
+}
+
+/* --------------------------------------------------------------------------
+   Converter toolbar
+   -------------------------------------------------------------------------- */
+
+.nc-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.nc-toolbar .segmented .btn {
+  height: 24px;
+  padding: 0 var(--space-4);
+  font-size: 10px;
+}
+
+.nc-status-inline {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Base rows
+   -------------------------------------------------------------------------- */
+
+.nc-bases {
+  display: flex;
+  flex-direction: column;
+}
+
+.nc-base {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-soft);
+  min-width: 0;
+}
+
+.nc-base:last-child {
+  border-bottom: 0;
+}
+
+.nc-base--primary {
+  padding: var(--space-4) 0;
+}
+
+.nc-base--primary[data-row="10"] {
+  margin: 0 calc(-1 * var(--space-6));
+  padding-left: var(--space-6);
+  padding-right: var(--space-6);
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 0 var(--selection-bar);
+}
+
+.nc-base__label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.nc-base__name {
+  font-size: 12.5px;
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nc-base__meta {
+  font-size: 9.5px;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.nc-base__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.nc-count {
+  min-width: 56px;
+  font-size: 9.5px;
+  color: var(--text-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.nc-input {
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 13px;
+  height: 30px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nc-input--primary {
+  height: 36px;
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+}
+
+.nc-input.is-invalid {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.nc-bases.is-stale .nc-input:not(.is-invalid),
+.nc-more.is-stale .nc-input {
+  color: var(--text-dim);
+}
+
+.nc-bases.is-stale .nc-count {
+  opacity: 0.55;
+}
+
+.nc-input.is-invalid:focus-visible {
+  outline-color: var(--danger);
+}
+
+.nc-error {
+  margin: var(--space-3) 0 0;
+  font-size: 10.5px;
+  color: var(--danger);
+}
+
+/* Compact grid for the additional bases. */
+
+.nc-more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: var(--space-8);
+}
+
+.nc-base--compact {
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+}
+
+.nc-base--compact .nc-base__name {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  font-size: 11.5px;
+}
+
+.nc-base--compact .nc-base__meta {
+  font-size: 9px;
+}
+
+.nc-base--compact .nc-input {
+  height: 24px;
+  font-size: 11.5px;
+}
+
+.nc-base--compact .btn {
+  height: 22px;
+  padding: 0 var(--space-3);
+  font-size: 9.5px;
+}
+
+.nc-base--custom {
+  grid-column: 1 / -1;
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-soft);
+}
+
+.nc-custom-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.nc-custom-select {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 24px;
+  padding: 0 22px 0 var(--space-3);
+  font-size: 11px;
+}
+
+/* --------------------------------------------------------------------------
+   Bit patterns
+   -------------------------------------------------------------------------- */
+
+.nc-widths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.nc-width {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.nc-width__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.nc-width__name {
+  font-size: 9.5px;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.nc-width__binary {
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text);
+  word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+
+.nc-width__meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.nc-width__meta > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nc-width__meta .tag {
+  font-size: 8.5px;
+}
+
+.nc-width__meta .val {
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nc-width__empty {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.nc-widths > .nc-empty {
+  grid-column: 1 / -1;
+}
+
+/* --------------------------------------------------------------------------
+   Encodings
+   -------------------------------------------------------------------------- */
+
+.nc-enc {
+  display: flex;
+  flex-direction: column;
+}
+
+.nc-enc__row {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 26px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-faint);
+}
+
+.nc-enc__row:last-child {
+  border-bottom: 0;
+}
+
+.nc-enc__label {
+  font-size: 9.5px;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.nc-enc__value {
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.nc-enc__value--mono {
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 11px;
+}
+
+.nc-enc__value--dim {
+  color: var(--text-dim);
+}
+
+.nc-enc__char {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.nc-enc__char--name {
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+}
+
+.nc-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.nc-enc__sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.nc-enc__copy {
+  height: 20px;
+  padding: 0 var(--space-3);
+  font-size: 9px;
+}
+
+.nc-enc__copy:disabled {
+  opacity: 0.25;
+}
+
+/* --------------------------------------------------------------------------
+   Properties
+   -------------------------------------------------------------------------- */
+
+.nc-props {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+}
+
+.nc-props dt {
+  font-size: 9.5px;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.nc-props dd {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.nc-props dd.is-good {
+  color: var(--success);
+}
+
+.nc-props dd.is-dim {
+  color: var(--text-dim);
+}
+
+/* --------------------------------------------------------------------------
+   History
+   -------------------------------------------------------------------------- */
+
+.nc-history {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.nc-history__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 38px;
+  padding: var(--space-2) var(--space-6);
+  border: 0;
+  border-bottom: 1px solid var(--border-soft);
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--speed) var(--ease);
+}
+
+.nc-history__item:nth-child(even) {
+  background: var(--row-alt);
+}
+
+.nc-history__item:hover,
+.nc-history__item:focus-visible {
+  background: var(--accent-soft);
+}
+
+.nc-history__item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.nc-history__value {
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 11.5px;
+  font-weight: var(--weight-semibold);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nc-history__meta {
+  font-size: 9px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.nc-empty {
+  padding: var(--space-7) var(--space-6);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   Reference view
+   -------------------------------------------------------------------------- */
+
+.nc-ref-table td {
+  height: 30px;
+}
+
+.nc-ref-table .nc-mono {
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 11px;
+}
+
+.nc-ref-table .nc-prefix {
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.nc-shortcuts {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+}
+
+.nc-kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text);
+}
+
+.nc-prose p {
+  margin: 0 0 var(--space-4);
+}
+
+.nc-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.nc-code {
+  padding: 0 3px;
+  border: 1px solid var(--border-soft);
+  border-radius: 2px;
+  background: var(--surface-alt);
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 10.5px;
+  color: var(--accent-bright);
+}
+
+/* --------------------------------------------------------------------------
+   About dialog
+   -------------------------------------------------------------------------- */
+
+.nc-about {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.nc-about__logo {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+}
+
+.nc-about__heading {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: 10.5px;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.nc-list {
+  margin: var(--space-3) 0 var(--space-5);
+  padding-left: 18px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.nc-credits {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: var(--space-2) var(--space-5);
+  margin: 0 0 var(--space-5);
+  font-size: 11.5px;
+}
+
+.nc-credits dt {
+  font-size: 9.5px;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-top: 2px;
+}
+
+.nc-credits dd {
+  margin: 0;
+  color: var(--text);
+}
+
+.nc-link {
+  color: var(--accent-bright);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.nc-link:hover {
+  color: var(--accent-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .nc-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .nc-more,
+  .nc-widths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nc-base {
+    grid-template-columns: 104px minmax(0, 1fr) auto;
+    gap: var(--space-4);
+  }
+
+  .nc-base--compact {
+    grid-template-columns: 86px minmax(0, 1fr) auto;
+  }
+
+  .nc-shortcuts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NumberCraft</title>
+  <link id="theme-light" rel="stylesheet" href="css/house-style-light.css">
+  <link id="theme-dark" rel="stylesheet" href="css/house-style-dark.css" disabled>
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('numbercraft.theme'); } catch (e) { /* storage unavailable */ }
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var dark = stored ? stored === 'dark' : prefersDark;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.getElementById('theme-light').disabled = dark;
+      document.getElementById('theme-dark').disabled = !dark;
+    })();
+  </script>
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand__line">
+          <span class="brand__wordmark">NumberCraft</span>
+          <span class="brand__suffix">[BASE]</span>
+        </div>
+        <span class="brand__byline">Number base converter</span>
+      </div>
+
+      <nav class="app-nav" aria-label="Views">
+        <button type="button" class="nav-tab is-active" data-view="converter" aria-selected="true">Converter</button>
+        <button type="button" class="nav-tab" data-view="reference" aria-selected="false">Reference</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn--header" id="theme-toggle" title="Switch between the light and dark theme">Dark</button>
+        <button type="button" class="btn btn--header" id="about-open">About</button>
+      </div>
+    </header>
+
+    <main class="workspace workspace--scroll">
+      <div class="nc-layout" id="view-converter">
+        <div class="stack">
+          <section class="panel">
+            <div class="panel__strip">
+              <span class="panel__strip-title">Converter</span>
+              <span class="panel__strip-meta" id="converter-meta">Type in any field</span>
+            </div>
+            <div class="panel__body panel__body--tight">
+              <div class="nc-toolbar">
+                <div class="segmented" role="group" aria-label="Display options">
+                  <button type="button" class="btn is-active" data-option="prefix" aria-pressed="true" title="Show 0b, 0o and 0x prefixes">Prefixes</button>
+                  <button type="button" class="btn is-active" data-option="group" aria-pressed="true" title="Group digits for readability">Grouping</button>
+                  <button type="button" class="btn is-active" data-option="upper" aria-pressed="true" title="Use uppercase letters in bases above 10">Uppercase</button>
+                </div>
+                <span class="nc-status-inline" id="inline-status">Ready</span>
+                <span class="spacer"></span>
+                <button type="button" class="btn btn--secondary btn--sm" id="clear-all">Clear</button>
+                <button type="button" class="btn btn--primary btn--sm" id="copy-decimal">Copy decimal</button>
+              </div>
+
+              <div class="nc-bases">
+                <div class="nc-base nc-base--primary" data-row="10">
+                  <div class="nc-base__label">
+                    <span class="nc-base__name">Decimal</span>
+                    <span class="nc-base__meta">Base 10 &middot; 0&ndash;9</span>
+                  </div>
+                  <input class="input nc-input nc-input--primary" id="base-10" data-radix="10" type="text"
+                         inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"
+                         maxlength="4096" placeholder="0" aria-label="Decimal value">
+                  <div class="nc-base__actions">
+                    <span class="nc-count numeric" data-count="10"></span>
+                    <button type="button" class="btn btn--secondary btn--sm" data-copy="10">Copy</button>
+                  </div>
+                </div>
+
+                <div class="nc-base nc-base--primary" data-row="2">
+                  <div class="nc-base__label">
+                    <span class="nc-base__name">Binary</span>
+                    <span class="nc-base__meta">Base 2 &middot; 0&ndash;1</span>
+                  </div>
+                  <input class="input nc-input nc-input--primary" id="base-2" data-radix="2" type="text"
+                         inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"
+                         maxlength="4096" placeholder="0" aria-label="Binary value">
+                  <div class="nc-base__actions">
+                    <span class="nc-count numeric" data-count="2"></span>
+                    <button type="button" class="btn btn--secondary btn--sm" data-copy="2">Copy</button>
+                  </div>
+                </div>
+
+                <div class="nc-base nc-base--primary" data-row="8">
+                  <div class="nc-base__label">
+                    <span class="nc-base__name">Octal</span>
+                    <span class="nc-base__meta">Base 8 &middot; 0&ndash;7</span>
+                  </div>
+                  <input class="input nc-input nc-input--primary" id="base-8" data-radix="8" type="text"
+                         inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false"
+                         maxlength="4096" placeholder="0" aria-label="Octal value">
+                  <div class="nc-base__actions">
+                    <span class="nc-count numeric" data-count="8"></span>
+                    <button type="button" class="btn btn--secondary btn--sm" data-copy="8">Copy</button>
+                  </div>
+                </div>
+
+                <div class="nc-base nc-base--primary" data-row="16">
+                  <div class="nc-base__label">
+                    <span class="nc-base__name">Hexadecimal</span>
+                    <span class="nc-base__meta">Base 16 &middot; 0&ndash;9, A&ndash;F</span>
+                  </div>
+                  <input class="input nc-input nc-input--primary" id="base-16" data-radix="16" type="text"
+                         autocomplete="off" autocapitalize="off" spellcheck="false"
+                         maxlength="4096" placeholder="0" aria-label="Hexadecimal value">
+                  <div class="nc-base__actions">
+                    <span class="nc-count numeric" data-count="16"></span>
+                    <button type="button" class="btn btn--secondary btn--sm" data-copy="16">Copy</button>
+                  </div>
+                </div>
+              </div>
+
+              <p class="nc-error" id="converter-error" role="alert" hidden></p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel__strip">
+              <span class="panel__strip-title">More bases</span>
+              <span class="panel__strip-meta">Base 2&ndash;36 &middot; live conversion</span>
+            </div>
+            <div class="panel__body panel__body--tight">
+              <div class="nc-more">
+                <div class="nc-base nc-base--compact" data-row="3">
+                  <label class="nc-base__name" for="base-3">Ternary <span class="nc-base__meta">Base 3</span></label>
+                  <input class="input nc-input" id="base-3" data-radix="3" type="text" autocomplete="off"
+                         autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="0" aria-label="Ternary value">
+                  <button type="button" class="btn btn--ghost btn--sm" data-copy="3">Copy</button>
+                </div>
+
+                <div class="nc-base nc-base--compact" data-row="4">
+                  <label class="nc-base__name" for="base-4">Quaternary <span class="nc-base__meta">Base 4</span></label>
+                  <input class="input nc-input" id="base-4" data-radix="4" type="text" autocomplete="off"
+                         autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="0" aria-label="Quaternary value">
+                  <button type="button" class="btn btn--ghost btn--sm" data-copy="4">Copy</button>
+                </div>
+
+                <div class="nc-base nc-base--compact" data-row="5">
+                  <label class="nc-base__name" for="base-5">Quinary <span class="nc-base__meta">Base 5</span></label>
+                  <input class="input nc-input" id="base-5" data-radix="5" type="text" autocomplete="off"
+                         autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="0" aria-label="Quinary value">
+                  <button type="button" class="btn btn--ghost btn--sm" data-copy="5">Copy</button>
+                </div>
+
+                <div class="nc-base nc-base--compact" data-row="6">
+                  <label class="nc-base__name" for="base-6">Senary <span class="nc-base__meta">Base 6</span></label>
+                  <input class="input nc-input" id="base-6" data-radix="6" type="text" autocomplete="off"
+                         autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="0" aria-label="Senary value">
+                  <button type="button" class="btn btn--ghost btn--sm" data-copy="6">Copy</button>
+                </div>
+
+                <div class="nc-base nc-base--compact" data-row="7">
+                  <label class="nc-base__name" for="base-7">Septenary <span class="nc-base__meta">Base 7</span></label>
+                  <input class="input nc-input" id="base-7" data-radix="7" type="text" autocomplete="off"
+                         autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="0" aria-label="Septenary value">
+                  <button type="button" class="btn btn--ghost btn--sm" data-copy="7">Copy</button>
+                </div>
+
+                <div class="nc-base nc-base--compact" data-row="12">
+                  <label class="nc-base__name" for="base-12">Duodecimal <span class="nc-base__meta">Base 12</span></label>
+                  <input class="input nc-input" id="base-12" data-radix="12" type="text" autocomplete="off"
+                         autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="0" aria-label="Duodecimal value">
+                  <button type="button" class="btn btn--ghost btn--sm" data-copy="12">Copy</button>
+                </div>
+
+                <div class="nc-base nc-base--compact" data-row="20">
+                  <label class="nc-base__name" for="base-20">Vigesimal <span class="nc-base__meta">Base 20</span></label>
+                  <input class="input nc-input" id="base-20" data-radix="20" type="text" autocomplete="off"
+                         autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="0" aria-label="Vigesimal value">
+                  <button type="button" class="btn btn--ghost btn--sm" data-copy="20">Copy</button>
+                </div>
+
+                <div class="nc-base nc-base--compact" data-row="32">
+                  <label class="nc-base__name" for="base-32">Base 32 <span class="nc-base__meta">2<sup>5</sup></span></label>
+                  <input class="input nc-input" id="base-32" data-radix="32" type="text" autocomplete="off"
+                         autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="0" aria-label="Base 32 value">
+                  <button type="button" class="btn btn--ghost btn--sm" data-copy="32">Copy</button>
+                </div>
+
+                <div class="nc-base nc-base--compact" data-row="36">
+                  <label class="nc-base__name" for="base-36">Base 36 <span class="nc-base__meta">2<sup>2</sup> &middot; 3<sup>2</sup></span></label>
+                  <input class="input nc-input" id="base-36" data-radix="36" type="text" autocomplete="off"
+                         autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="0" aria-label="Base 36 value">
+                  <button type="button" class="btn btn--ghost btn--sm" data-copy="36">Copy</button>
+                </div>
+
+                <div class="nc-base nc-base--compact nc-base--custom" data-row="custom">
+                  <label class="nc-base__name" for="base-custom">Custom <span class="nc-base__meta">Base <span id="custom-label">3</span></span></label>
+                  <div class="nc-custom-controls">
+                    <select class="select nc-custom-select" id="custom-radix" aria-label="Custom base"></select>
+                    <input class="input nc-input" id="base-custom" data-radix="custom" type="text" autocomplete="off"
+                           autocapitalize="off" spellcheck="false" maxlength="4096" placeholder="0" aria-label="Custom base value">
+                  </div>
+                  <button type="button" class="btn btn--ghost btn--sm" data-copy="custom">Copy</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel__strip">
+              <span class="panel__strip-title">Bit patterns</span>
+              <span class="panel__strip-meta" id="bits-meta">8 &middot; 16 &middot; 32 &middot; 64-bit views</span>
+            </div>
+            <div class="panel__body panel__body--tight">
+              <div class="nc-widths" id="width-grid"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel__strip">
+              <span class="panel__strip-title">Encodings</span>
+              <span class="panel__strip-meta">Roman &middot; Unicode &middot; network &middot; colour</span>
+            </div>
+            <div class="panel__body panel__body--tight">
+              <div class="nc-enc" id="encoding-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="panel">
+            <div class="panel__strip">
+              <span class="panel__strip-title">Properties</span>
+              <span class="panel__strip-meta" id="props-meta">&mdash;</span>
+            </div>
+            <div class="panel__body panel__body--tight">
+              <dl class="nc-props" id="properties"></dl>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel__strip">
+              <span class="panel__strip-title">History</span>
+              <span class="panel__strip-meta" id="history-meta">0 entries</span>
+            </div>
+            <div class="panel__body panel__body--flush">
+              <div class="nc-history" id="history-list"></div>
+            </div>
+            <div class="panel__foot">
+              <button type="button" class="btn btn--ghost btn--sm" id="history-clear">Clear history</button>
+              <span class="spacer"></span>
+              <span class="meta">Click to restore</span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="nc-reference" id="view-reference" hidden>
+        <div class="stack">
+          <section class="panel">
+            <div class="panel__strip">
+              <span class="panel__strip-title">Base reference</span>
+              <span class="panel__strip-meta">Digits &middot; prefixes &middot; grouping</span>
+            </div>
+            <table class="table nc-ref-table">
+              <thead>
+                <tr>
+                  <th class="col-index">Base</th>
+                  <th>Name</th>
+                  <th>Digits</th>
+                  <th>Prefix</th>
+                  <th>Grouping</th>
+                  <th class="is-right">255 in this base</th>
+                </tr>
+              </thead>
+              <tbody id="reference-body"></tbody>
+            </table>
+          </section>
+
+          <section class="panel">
+            <div class="panel__strip">
+              <span class="panel__strip-title">Keyboard shortcuts</span>
+              <span class="panel__strip-meta">Desktop</span>
+            </div>
+            <div class="panel__body">
+              <div class="nc-shortcuts">
+                <span><span class="nc-kbd">Ctrl</span> + <span class="nc-kbd">1</span></span><span class="body">Focus decimal</span>
+                <span><span class="nc-kbd">Ctrl</span> + <span class="nc-kbd">2</span></span><span class="body">Focus binary</span>
+                <span><span class="nc-kbd">Ctrl</span> + <span class="nc-kbd">3</span></span><span class="body">Focus octal</span>
+                <span><span class="nc-kbd">Ctrl</span> + <span class="nc-kbd">4</span></span><span class="body">Focus hexadecimal</span>
+                <span><span class="nc-kbd">Ctrl</span> + <span class="nc-kbd">5</span></span><span class="body">Focus custom base</span>
+                <span><span class="nc-kbd">Ctrl</span> + <span class="nc-kbd">Shift</span> + <span class="nc-kbd">C</span></span><span class="body">Copy the decimal value</span>
+                <span><span class="nc-kbd">F1</span></span><span class="body">Open the About dialog</span>
+                <span><span class="nc-kbd">Esc</span></span><span class="body">Close a dialog or dismiss an error</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel__strip">
+              <span class="panel__strip-title">How it works</span>
+              <span class="panel__strip-meta">Arbitrary precision</span>
+            </div>
+            <div class="panel__body">
+              <div class="body nc-prose">
+                <p>Every field is live. Type a value in any base and NumberCraft recalculates all the others immediately. Decimal is the primary field, but there is no fixed order &mdash; edit whichever base is most convenient.</p>
+                <p>Values are parsed as <strong>arbitrary-precision integers</strong>, so there is no 64-bit ceiling. A sign is allowed, and the usual <span class="nc-code">0b</span>, <span class="nc-o">0o</span> and <span class="nc-hex">0x</span> prefixes are accepted when they match the field. Spaces, underscores, apostrophes and commas are ignored, so pasted values with grouping separators convert cleanly.</p>
+                <p>Bit patterns show the value as 8, 16, 32 and 64-bit two's complement words, including the signed and unsigned interpretations of the same bits. The encodings panel adds Roman numerals (1&ndash;3999), the Unicode scalar value with UTF-8, UTF-16 and UTF-32 bytes, Base64, IPv4 and IPv6 forms, and CSS colour notation for 24-bit values.</p>
+                <p>The conversion engine is written in C# and tested independently of the interface. The window is a thin Photino.NET host around the same HTML, CSS and JavaScript that could run in any browser.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <span class="status-line" id="status" aria-live="polite">Ready</span>
+      <span class="app-footer__device">BigInteger &middot; arbitrary precision &middot; UTF-8</span>
+    </footer>
+  </div>
+
+  <div class="backdrop" id="about-backdrop" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <div class="dialog__head">
+        <span class="dialog__title" id="about-title">About NumberCraft</span>
+        <button type="button" class="btn btn--ghost btn--sm" id="about-close" aria-label="Close the About dialog">Close</button>
+      </div>
+      <div class="dialog__body">
+        <div class="nc-about">
+          <img src="img/numbercraft-logo.png" alt="NumberCraft logo" class="nc-about__logo">
+          <div>
+            <h2 class="title-lg">NumberCraft</h2>
+            <p class="meta">Version 1.0.0 &middot; MIT licence</p>
+          </div>
+        </div>
+
+        <p class="body">A fast, friendly number base converter for the desktop. Type in decimal, binary, octal, hexadecimal or any base up to 36, and every other field follows.</p>
+
+        <ul class="nc-list">
+          <li>Arbitrary-precision integers with no 64-bit ceiling</li>
+          <li>Two's complement views at 8, 16, 32 and 64 bits</li>
+          <li>Roman numerals, Unicode, UTF-8/16/32, Base64, IPv4, IPv6 and CSS colours</li>
+          <li>Light and dark themes from the Sonus Lucis house style</li>
+          <li>Conversion history with one-click restore</li>
+        </ul>
+
+        <h3 class="nc-about__heading">Credits</h3>
+        <dl class="nc-credits">
+          <dt>Programming</dt>
+          <dd>OpenCode agent &middot; DeepSeek V4.1 Flash Free</dd>
+          <dt>Design language</dt>
+          <dd>Sonus Lucis house style, light and dark</dd>
+          <dt>Typeface</dt>
+          <dd>Montserrat, bundled under the SIL Open Font License</dd>
+          <dt>Runtime</dt>
+          <dd>C# &middot; .NET 8 &middot; Photino.NET &middot; WebView2</dd>
+          <dt>Website</dt>
+          <dd><a href="https://sonuslucis.com" class="nc-link" id="site-link">sonuslucis.com</a></dd>
+        </dl>
+
+        <p class="meta">Source and issue tracker: <a href="https://github.com/sonuslucis-debug/NumberCraft" class="nc-link" id="repo-link">github.com/sonuslucis-debug/NumberCraft</a></p>
+      </div>
+      <div class="dialog__foot">
+        <button type="button" class="btn btn--primary" id="about-ok">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

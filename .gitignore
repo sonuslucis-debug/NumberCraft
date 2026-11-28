@@ -1,0 +1,29 @@
+# Build output
+bin/
+obj/
+publish/
+artifacts/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/
+
+# Test and coverage output
+TestResults/
+coverage*.xml
+coverage*.json
+*.trx
+
+# OS noise
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Local tooling
+.dotnet/
+*.log

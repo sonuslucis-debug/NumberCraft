@@ -1,0 +1,43 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore NumberCraft.sln
+
+      - name: Build
+        run: dotnet build NumberCraft.sln -c Release --no-restore
+
+      - name: Test
+        run: dotnet test NumberCraft.sln -c Release --no-build --nologo
+
+      - name: Publish
+        run: dotnet publish src/NumberCraft.App/NumberCraft.App.csproj -c Release -r win-x64 --self-contained false -o publish
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NumberCraft-win-x64
+          path: publish
+          if-no-files-found: error
