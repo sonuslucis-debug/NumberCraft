@@ -45,6 +45,13 @@ opens ready for everyday numbers, but the engine is arbitrary-precision and has 
 Digits outside the base are rejected with an inline message that names the offending
 character.
 
+## Download
+
+The latest Windows x64 build is attached to [Releases](https://github.com/sonuslucis-debug/NumberCraft/releases/latest).
+Unzip it and run `NumberCraft.exe` — the package is self-contained, so no .NET installation
+is required. WebView2 ships with Windows 10 and 11; older systems can install the
+[WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+
 ## Running
 
 Requirements: Windows 10 or 11 with the
